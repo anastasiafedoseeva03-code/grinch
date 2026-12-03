@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кто украл Новый год?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A1430; --bg2:#13224D; --card:rgba(255,255,255,.07); --line:rgba(255,255,255,.14);
+  --text:#F4F1FF; --muted:#A9B3D6; --gold:#FFD66B; --red:#F25C6B; --green:#7BD15A; --ice:#9FE3FF;
+  --head:'Unbounded','Manrope',system-ui,sans-serif; --body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#1E3470 0%,var(--bg2) 35%,var(--bg) 75%);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.garland{position:fixed;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-around;z-index:1;pointer-events:none}
+.garland::before{content:"";position:absolute;left:0;right:0;top:-14px;height:30px;border-bottom:2px solid rgba(255,255,255,.18);border-radius:0 0 50% 50%/0 0 100% 100%}
+.garland i{width:10px;height:14px;border-radius:50%;margin-top:12px;animation:blink 2.4s infinite;box-shadow:0 0 12px currentColor;background:currentColor}
+.garland i:nth-child(4n+1){color:var(--gold)} .garland i:nth-child(4n+2){color:var(--red);animation-delay:.6s}
+.garland i:nth-child(4n+3){color:var(--green);animation-delay:1.2s} .garland i:nth-child(4n){color:var(--ice);animation-delay:1.8s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+#app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:54px 18px 120px}
+body.host #app{max-width:1180px;padding:56px 40px 120px}
+h1,h2,h3{font-family:var(--head);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:34px} h2{font-size:26px} h3{font-size:19px}
+body.host h1{font-size:64px} body.host h2{font-size:44px} body.host h3{font-size:26px}
+body.host{font-size:22px}
+.c{text-align:center}
+.muted{color:var(--muted)}
+.kicker{font-family:var(--head);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+body.host .kicker{font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px 0;backdrop-filter:blur(6px)}
+body.host .card{padding:28px 32px;border-radius:28px}
+.stack>*+*{margin-top:12px}
+.btn{display:block;width:100%;font:800 18px var(--body);padding:16px 18px;border-radius:16px;border:0;cursor:pointer;background:var(--gold);color:#2A1A00;transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.98)} .btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+input.f,textarea.f{width:100%;font:600 18px var(--body);padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);outline:none}
+input.f:focus,textarea.f:focus{border-color:var(--gold)}
+textarea.f{min-height:110px;resize:vertical}
+.err{color:var(--red);font-weight:700;min-height:1.2em;font-size:15px}
+.secret{background:linear-gradient(135deg,#1F4D25,#123018);border:1px solid #3F8A3A;border-radius:18px;padding:16px 18px}
+.secret b{color:var(--green)}
+.word{font-family:var(--head);font-size:30px;color:var(--gold);margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid var(--line);font-weight:700}
+.chip.ok{border-color:var(--green);color:#D9FFC9}
+.chip.ok::after{content:" ✓";color:var(--green)}
+body.host .chip{font-size:22px;padding:10px 20px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick button{font:700 17px var(--body);padding:16px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);cursor:pointer}
+.pick button.sel{background:var(--gold);color:#2A1A00;border-color:var(--gold)}
+body:not(.host) #app{padding-top:96px}
+.timer{position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:5;font:800 18px var(--head);background:rgba(10,20,48,.85);border:1px solid var(--line);padding:8px 14px;border-radius:999px;display:none}
+body.host .timer{font-size:34px;top:52px;right:36px;left:auto;transform:none;padding:10px 24px}
+.timer.low{color:var(--red);border-color:var(--red)}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;min-height:180px;padding:20px 10px}
+.cloud span{font-family:var(--head);font-weight:600;line-height:1.1;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.rows>div{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows>div:last-child{border-bottom:0}
+.rows .n{font:800 16px var(--head);color:var(--muted);width:34px;flex:none}
+body.host .rows .n{font-size:22px;width:48px}
+.rows .who{color:var(--muted);flex:none;min-width:120px}
+.rows .what{font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.toast{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.toast .who{color:var(--gold);font-weight:800;margin-bottom:6px}
+.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:999px;transition:width .5s}
+.opt{padding:12px 0}
+.opt .names{color:var(--muted);font-size:.85em;margin-top:4px}
+.tree{font-size:0;text-align:center;margin:10px 0}
+.tree svg{width:200px;height:auto}
+body.host .tree svg{width:300px}
+.snowboard{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.snowboard div{padding:8px 14px;border-radius:14px;background:rgba(159,227,255,.1);border:1px solid rgba(159,227,255,.3);font-weight:700}
+body.host .snowboard div{font-size:20px}
+.big-reveal{font-family:var(--head);font-size:72px;color:var(--green);text-shadow:0 0 40px rgba(123,209,90,.5);animation:pop .9s cubic-bezier(.2,1.6,.4,1)}
+.verdict{font-family:var(--head);font-size:30px;margin-top:10px}
+body.host .verdict{font-size:40px}
+.hl{background:var(--green);color:#0A1A06;border-radius:6px;padding:0 5px}
+#hostbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;gap:10px;align-items:center;padding:12px 20px;background:rgba(6,12,30,.92);border-top:1px solid var(--line);font-size:15px}
+body.host #hostbar{display:flex}
+#hostbar .btn{width:auto;padding:12px 22px;font-size:16px}
+#hostbar .sp{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.link{font:700 26px var(--body);color:var(--ice);word-break:break-all}
+.role-hide{cursor:pointer;user-select:none}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin-top:24px}
+
+.bigbtn{display:block;width:100%;aspect-ratio:1/1;max-width:300px;margin:10px auto;border-radius:50%;border:0;font:800 44px var(--head);color:#2A1A00;background:radial-gradient(circle at 35% 30%,#FFF0B8,var(--gold) 55%,#E8A93A);box-shadow:0 0 50px rgba(255,214,107,.45),inset 0 -8px 0 rgba(0,0,0,.15);cursor:pointer;transition:transform .06s}
+.bigbtn:active{transform:scale(.94)} .bigbtn[disabled]{background:#2B3765;color:var(--muted);box-shadow:none;font-size:22px;cursor:default}
+.boom{color:var(--red);font-weight:800;text-align:center;margin-top:8px}
+.bignum{font:800 160px/1 var(--head);color:var(--gold);text-shadow:0 0 60px rgba(255,214,107,.5)}
+.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+body.host .boxes{gap:16px;grid-template-columns:repeat(6,1fr)}
+.box{position:relative;aspect-ratio:1/1;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,#B8323F,#7E1B2A);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:4px;color:#fff;cursor:default}
+.box::before{content:"";position:absolute;left:46%;top:0;bottom:0;width:8%;background:var(--gold);opacity:.85}
+.box::after{content:"";position:absolute;top:46%;left:0;right:0;height:8%;background:var(--gold);opacity:.85}
+.box span{position:relative;z-index:1;background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px}
+.box.go{cursor:pointer;animation:wig 1.2s infinite;outline:2px solid var(--gold)}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.box.sel{outline:3px solid var(--gold);filter:brightness(1.25)}
+.box.open,.box.coal{background:rgba(255,255,255,.08)} .box.open::before,.box.open::after,.box.coal::before,.box.coal::after{display:none}
+.box.coal{background:#1a1a22;border-color:#555}
+.box .em{font-size:30px;line-height:1.1} body.host .box .em{font-size:44px}
+.box .nm{font-weight:700;font-size:12px;line-height:1.15;margin-top:4px} body.host .box .nm{font-size:16px}
+.box .by{font-weight:600;font-size:11px;color:var(--muted);margin-top:2px} body.host .box .by{font-size:14px}
+.box .mark{position:absolute;top:4px;right:6px;z-index:2;font-size:14px}
+body.host .box{font-size:20px;border-radius:22px}
+.score{display:flex;gap:20px;justify-content:center;font:800 22px var(--head);margin:10px 0}
+body.host .score{font-size:34px}
+.presser{font:800 54px var(--head);color:var(--text);margin-top:4px;min-height:1.2em;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.chainrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;min-height:48px}
+
+/* --- wow --- */
+body.host #app{padding-bottom:170px}
+body.shake #app{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+.fx{position:fixed;left:50%;top:45%;z-index:30;pointer-events:none;font-size:34px;animation:fly 1.7s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15) rotate(var(--r));opacity:0}}
+.flash{position:fixed;inset:0;z-index:29;pointer-events:none;display:flex;align-items:center;justify-content:center;font:800 150px var(--head);text-shadow:0 0 50px currentColor;animation:flashp 1.1s forwards}
+body:not(.host) .flash{font-size:70px}
+@keyframes flashp{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.5)}}
+body.g-green .garland i{color:var(--green)!important;animation-duration:.5s}
+.timer.low{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+body.host .timer.low{animation:none}
+.fadein{animation:fadein .7s both}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}}
+.drumwrap{text-align:center;animation:drumout 3.2s forwards}
+@keyframes drumout{0%,92%{opacity:1;max-height:400px}100%{opacity:0;max-height:0;overflow:hidden}}
+.drum{display:inline-block;font-size:80px;animation:drum .18s infinite alternate}
+body:not(.host) .drum{font-size:56px}
+@keyframes drum{to{transform:scale(1.15) rotate(-8deg)}}
+.cnt3{font:800 80px var(--head);color:var(--gold)}
+.cnt3 span{display:inline-block;opacity:0;animation:cnt 1s both}
+.cnt3 span:nth-child(1){animation-delay:.1s}.cnt3 span:nth-child(2){animation-delay:1.1s}.cnt3 span:nth-child(3){animation-delay:2.1s}
+@keyframes cnt{0%{opacity:0;transform:scale(2)}30%{opacity:1;transform:scale(1)}90%{opacity:1}100%{opacity:.15}}
+.d1{animation:reveal 1s cubic-bezier(.2,1.6,.4,1) 3.2s both}
+.d2{animation:fadein .8s 4s both}
+.d3{animation:fadein .8s 5.2s both}
+@keyframes reveal{from{opacity:0;transform:scale(.2)}}
+.ending{font:800 64px/1.1 var(--head);text-align:center;margin-top:6px}
+body:not(.host) .ending{font-size:30px}
+.ending.team{color:var(--gold);text-shadow:0 0 40px rgba(255,214,107,.5)}
+.ending.grinch{color:var(--green);text-shadow:0 0 40px rgba(123,209,90,.6)}
+.stamp{display:inline-block;border:5px solid var(--red);color:var(--red);font:800 34px var(--head);padding:6px 22px;border-radius:12px;transform:rotate(-8deg);margin-top:14px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1) 4.2s both;text-transform:uppercase}
+.stamp.green{border-color:var(--green);color:var(--green)}
+@keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(3)}}
+.bt svg{width:100%;height:auto;display:block;margin:0 auto}
+.bt .tw{animation:tw 1.6s infinite alternate}
+@keyframes tw{to{opacity:.25}}
+.bt .orn{transform-box:fill-box;transform-origin:center}
+.bt .on{animation:ornpop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes ornpop{from{transform:scale(0)}}
+.bt .fall{animation:fall 1.4s cubic-bezier(.5,0,.8,.4) both}
+@keyframes fall{0%{transform:translate(0,0)}100%{transform:translate(var(--fx),var(--fy)) scale(.4);opacity:0}}
+.bt .star{transform-box:fill-box;transform-origin:center;animation:starglow 1.5s infinite alternate}
+@keyframes starglow{to{filter:drop-shadow(0 0 18px #FFD66B) brightness(1.2)}}
+.rolecard{animation:flipin .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes flipin{from{transform:perspective(800px) rotateY(95deg);opacity:0}}
+.rolecard.gr{background:radial-gradient(circle at 50% 0%,#2F6E2A,#102712);border-color:#4FA544;box-shadow:0 0 40px rgba(123,209,90,.35)}
+.emblem{width:96px;height:96px;display:block;margin:0 auto 6px}
+.lobbylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lobbylist div{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:16px;padding:12px 16px;animation:ornpop .5s cubic-bezier(.2,1.6,.4,1) both;text-align:left}
+.lobbylist b{display:block;font-size:22px}.lobbylist span{color:var(--muted);font-size:16px}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.award{background:linear-gradient(160deg,rgba(255,214,107,.16),rgba(255,255,255,.04));border:1px solid rgba(255,214,107,.35);border-radius:22px;padding:18px;text-align:center;animation:ornpop .6s cubic-bezier(.2,1.6,.4,1) both}
+.award .e{font-size:48px}.award .t{font:800 20px var(--head);color:var(--gold);margin:6px 0 4px}.award .n{font-weight:800;font-size:22px}.award .d{color:var(--muted);font-size:15px;margin-top:4px}
+.award.gr{background:linear-gradient(160deg,rgba(123,209,90,.2),rgba(255,255,255,.04));border-color:rgba(123,209,90,.45)}.award.gr .t{color:var(--green)}
+.pcgrid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:28px;align-items:start}
+.toast .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:middle}
+@media (max-width:800px){.pcgrid{grid-template-columns:1fr}}
+#sndbtn{min-width:52px}
+body:not(.host) .box.open .em,body:not(.host) .box.coal .em{font-size:20px}
+body:not(.host) .box .nm{font-size:10.5px;line-height:1.1}
+body:not(.host) .box .by{font-size:10px}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="garland" id="garland"></div>
+<div class="timer" id="timer"></div>
+<main id="app"><p class="c muted" style="margin-top:30vh">Загружаем праздник…</p></main>
+<div id="hostbar"></div>
+
+<script>
+/* =========================================================
+   НАСТРОЙКИ
+   DB_URL — адрес Firebase Realtime Database, например
+   https://my-grinch-default-rtdb.europe-west1.firebasedatabase.app
+   Пусто — игра работает только во вкладках одного браузера (для проверки).
+   HOST_CODE — код ведущего.
+   ========================================================= */
+const CFG = { DB_URL: 'https://avito-crm-services-game-default-rtdb.europe-west1.firebasedatabase.app', HOST_CODE: '2027', NS: 'grinch2026' };
+
+/* ---------------- контент ---------------- */
+const W1 = [ // облако 1: новогодний стол
+  { w:'Оливье', k:['оливь'] },
+  { w:'Холодец', k:['холодец','холодц','студен'] },
+  { w:'Селёдка под шубой', k:['шуб','селедк'] },
+  { w:'Шампанское', k:['шампанск'] },
+  { w:'Бутерброды с икрой', k:['икр','бутерброд'] }
+];
+const W4 = [ // облако 2: новогодний фильм
+  { w:'Один дома', k:['один дома','home alone'] }
+];
+const TW = [ // тайное слово Гринча для тоста
+  { w:'uplift', k:['uplift','аплифт'] }
+];
+const QS = [
+  { q:'Чем пахнет Новый год?', o:['Мандаринами','Ёлкой','Имбирным печеньем','Глинтвейном'] },
+  { q:'Главный новогодний фильм?', o:['Ирония судьбы','Один дома','Карнавальная ночь','Чародеи'] },
+  { q:'Без чего не Новый год?', o:['Оливье','Мандарины','Ёлка','Бенгальские огни'] }
+];
+const GIFTS = ['Отпуск без ноутбука','Имбирные пряники','День без встреч','Мандарины','A/B-тест, где победил твой вариант','Тёплый плед','Письмо, сверстанное с первого раза','Глинтвейн','Носки с оленями','Киндер Буэно','Какао с маршмеллоу','Свитер с оленем'];
+const COUNT_TO = 10, COLLIDE_MS = 1000, GIFT_NEED = 6, COAL_MAX = 3, BOXES = 12, TURN_MS = 15000;
+
+/* ---------------- ход игры ---------------- */
+const FLOW = [
+  { id:'lobby' },
+  { id:'roles' },
+  { id:'intro', k:'cloud1' }, { id:'r1_write', k:'cloud1', sec:60 }, { id:'r1_snow', k:'cloud1', snow:'s1' }, { id:'r1_reveal', k:'cloud1' },
+  { id:'intro', k:'count' }, { id:'count', k:'count', sec:90 }, { id:'count_res', k:'count' }, { id:'c_snow', k:'count', snow:'s2' },
+  { id:'intro', k:'toast' }, { id:'r2_write', k:'toast', sec:120 }, { id:'r2_reveal', k:'toast' }, { id:'r2_snow', k:'toast', snow:'s3' },
+  { id:'intro', k:'alike' },
+  { id:'r3_q', k:'alike', qi:0, sec:20 }, { id:'r3_a', k:'alike', qi:0 },
+  { id:'r3_q', k:'alike', qi:1, sec:20 }, { id:'r3_a', k:'alike', qi:1 },
+  { id:'r3_q', k:'alike', qi:2, sec:20 }, { id:'r3_a', k:'alike', qi:2 },
+  { id:'r3_snow', k:'alike', snow:'s4' },
+  { id:'intro', k:'gift' }, { id:'gift_setup', k:'gift', sec:30 }, { id:'gift_open', k:'gift', sec:300 }, { id:'gift_res', k:'gift' }, { id:'g_snow', k:'gift', snow:'s5' },
+  { id:'intro', k:'cloud2' }, { id:'r4_write', k:'cloud2', sec:60 }, { id:'r4_snow', k:'cloud2', snow:'s6' }, { id:'r4_reveal', k:'cloud2' },
+  { id:'vote', sec:45 }, { id:'trick', sec:25 }, { id:'vote_result' }, { id:'reveal' }, { id:'awards' }, { id:'postcard' }
+];
+
+/* ---------------- утилиты ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const hasKey = (s, keys) => { const n = norm(s).replace(/ /g, ''); return keys.some(k => n.includes(k.replace(/ /g, ''))); };
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+const hash = s => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) | 0; return Math.abs(x); };
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+const enc = s => btoa(unescape(encodeURIComponent('g:' + s))).split('').reverse().join('');
+const dec = s => { try { const v = decodeURIComponent(escape(atob(String(s).split('').reverse().join('')))); return v.slice(2); } catch (e) { return null; } };
+
+/* ---------------- хранилище ---------------- */
+const params = new URLSearchParams(location.search);
+if (params.get('db')) localStorage.setItem('grinch_db', params.get('db'));
+const DB = (params.get('db') || CFG.DB_URL || localStorage.getItem('grinch_db') || '').replace(/\/+$/, '');
+const IS_HOST = /host/.test(location.hash) || params.has('host');
+
+function fixSv(v) { // серверное время Firebase для локального режима
+  if (v && typeof v === 'object') {
+    if (v['.sv'] === 'timestamp') return Date.now();
+    const o = Array.isArray(v) ? [] : {}; for (const k in v) o[k] = fixSv(v[k]); return o;
+  }
+  return v;
+}
+const store = DB ? {
+  mode: 'firebase',
+  url: p => DB + '/' + CFG.NS + (p ? '/' + p : '') + '.json',
+  async get() { const r = await fetch(this.url(''), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); },
+  async put(p, v) { const r = await fetch(this.url(p), { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
+} : {
+  mode: 'local', key: 'grinch_local_' + CFG.NS,
+  async get() { try { return JSON.parse(localStorage.getItem(this.key)); } catch (e) { return null; } },
+  async put(p, v) {
+    let root = (await this.get()) || {}; v = fixSv(v);
+    if (!p) root = v; else { const ks = p.split('/'); let o = root; ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }); if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; }
+    localStorage.setItem(this.key, JSON.stringify(root));
+  }
+};
+const TS = { '.sv': 'timestamp' };
+
+/* ---------------- состояние ---------------- */
+let ME = localStorage.getItem('grinch_pid');
+if (!ME) { ME = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('grinch_pid', ME); }
+let MYNAME = localStorage.getItem('grinch_name') || '';
+let R = {};            // корень базы
+let G = { step: 0 };   // game
+let dbOk = true, dbErr = '';
+const local = {};      // локальный ввод, который ещё не отправлен
+let lastKey = '';
+
+const step = () => FLOW[G.step] || FLOW[0];
+const players = () => Object.entries(R.players || {}).map(([id, p]) => ({ id, ...p })).filter(p => p && p.name).sort((a, b) => (a.t || 0) - (b.t || 0));
+const nameOf = id => { const p = (R.players || {})[id]; return p ? p.name : '—'; };
+const grinch = () => (G.g ? dec(G.g) : null);
+const amGrinch = () => grinch() === ME;
+const inGame = () => !!(R.players && R.players[ME] && R.players[ME].name);
+const allIn = obj => { const ps = players(); return ps.length > 0 && ps.every(p => obj && obj[p.id] != null); };
+const qOf = i => QS[(G.qs || [0, 1, 2])[i]];
+const w1 = () => W1[G.w1 || 0], w4 = () => W4[G.w4 || 0], tw = () => TW[G.tw || 0];
+const need = () => Math.max(2, players().length - 2);
+
+function snowTally(includeCurrent) {
+  const c = {}; const cur = G.step;
+  FLOW.forEach((f, i) => { if (!f.snow) return; if (i > cur || (i === cur && !includeCurrent)) return; Object.values((R.snow || {})[f.snow] || {}).forEach(t => { c[t] = (c[t] || 0) + 1; }); });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+function cloudOf(key) { return Object.entries(R[key] || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.t || 0) - (b.t || 0)); }
+function alikeResult(i) {
+  const ans = ((R.q || {})[i]) || {}; const q = qOf(i); const counts = q.o.map(() => []);
+  Object.entries(ans).forEach(([pid, o]) => { if (counts[o]) counts[o].push(pid); });
+  let best = 0; counts.forEach((c, j) => { if (c.length > counts[best].length) best = j; });
+  return { q, counts, best, top: counts[best].length, ok: counts[best].length >= need(), total: Object.keys(ans).length };
+}
+function countState() {
+  const ps = Object.entries(R.cnt || {}).map(([k, v]) => ({ k, ...v })).filter(x => x && x.pid && x.t).sort((a, b) => a.t - b.t || (a.k < b.k ? -1 : 1));
+  let n = 0, last = null, burst = null, done = false, chain = []; const fails = [], counted = {};
+  for (const p of ps) {
+    if (done) break;
+    if (burst && p.t - burst.t < COLLIDE_MS) { burst.t = p.t; if (!burst.pids.includes(p.pid)) burst.pids.push(p.pid); continue; }
+    burst = null;
+    if (last && p.t - last.t < COLLIDE_MS && p.pid !== last.pid) { burst = { t: p.t, pids: [last.pid, p.pid], at: n }; fails.push(burst); n = 0; last = null; chain = []; continue; }
+    if (last && p.pid === last.pid) continue; // дважды подряд нельзя
+    n++; last = { pid: p.pid, t: p.t }; chain.push(p.pid); counted[p.pid] = (counted[p.pid] || 0) + 1; if (n >= COUNT_TO) done = true;
+  }
+  const coll = {}; fails.forEach(f => f.pids.forEach(id => { coll[id] = (coll[id] || 0) + 1; }));
+  return { n, done, fails, coll, counted, last: last && last.pid, chain, presses: ps.length };
+}
+function giftState() {
+  const coal = G.coal ? (JSON.parse(dec(G.coal) || '[]')) : [];
+  const opened = Object.entries(R.gopen || {}).map(([b, v]) => ({ b: +b, ...v })).sort((a, b) => (a.t || 0) - (b.t || 0));
+  let gifts = 0, coals = 0; opened.forEach(o => { o.coal = coal.includes(o.b); if (o.coal) coals++; else gifts++; });
+  const order = (G.order || []).filter(id => (R.players || {})[id]);
+  const done = gifts >= GIFT_NEED || coals >= COAL_MAX || opened.length >= BOXES;
+  const turn = order.length ? order[opened.length % order.length] : null;
+  const byBox = {}; opened.forEach(o => { byBox[o.b] = o; });
+  const giftName = b => GIFTS[(b * 5 + (G.gseed || 0)) % GIFTS.length];
+  return { coal, opened, gifts, coals, done, ok: gifts >= GIFT_NEED, turn: done ? null : turn, byBox, giftName };
+}
+function ornaments() {
+  let n = 0; FLOW.forEach((f, i) => {
+    if (i > G.step) return;
+    if (f.id === 'r3_a' && alikeResult(f.qi).ok) n++;
+    if (f.id === 'count_res' && countState().done) n++;
+    if (f.id === 'gift_res' && giftState().ok) n++;
+  }); return n;
+}
+function tricksAllowed() { return (guessOk(1).ok ? 1 : 0) + (guessOk(4).ok ? 1 : 0); }
+function voteResult() {
+  const c = {}; Object.values(R.vote || {}).forEach(t => { c[t] = (c[t] || 0) + 1; });
+  const g = grinch(), moved = [];
+  (Array.isArray(R.trick) ? R.trick : []).slice(0, tricksAllowed()).forEach(t => { if (t && t !== g && (c[g] || 0) > 0) { c[g]--; c[t] = (c[t] || 0) + 1; moved.push(t); } });
+  Object.keys(c).forEach(k => { if (!c[k]) delete c[k]; });
+  const arr = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  const top = arr[0] && (!arr[1] || arr[1][1] < arr[0][1]) ? arr[0][0] : null;
+  return { arr, top, moved };
+}
+function guessOk(n) { const g = ((R['g' + n] || {})[grinch()] || ''); const W = n === 1 ? w1() : w4(); return { g, ok: !!g && hasKey(g, W.k) }; }
+function verdict() {
+  const v = voteResult(), caught = v.top === grinch();
+  if (!caught) return { t: 'Гринч победил! Новый год украден', who: 'grinch' };
+  return { t: 'Команда победила! Новый год спасён', who: 'team' };
+}
+
+/* ---------------- синхронизация ---------------- */
+async function pull() {
+  try { R = (await store.get()) || {}; dbOk = true; dbErr = ''; }
+  catch (e) { dbOk = false; dbErr = String(e.message || e); }
+  G = R.game || { step: 0 };
+  if (!IS_HOST && MYNAME && !inGame() && dbOk) { // автоматически вернуться в игру
+    await store.put('players/' + ME, { name: MYNAME, t: TS }); R.players = R.players || {}; R.players[ME] = { name: MYNAME, t: Date.now() };
+  }
+  render();
+  if (IS_HOST) hostAuto();
+}
+async function send(path, val) {
+  try { await store.put(path, val); } catch (e) { alert('Не получилось отправить. Проверь интернет и попробуй ещё раз.'); throw e; }
+  await pull();
+}
+(async function loop() { await pull(); const fast = ['count', 'gift_open'].includes(step().id); setTimeout(loop, fast ? 350 : 1000); })();
+window.addEventListener('storage', () => pull());
+
+/* ---------------- ведущий ---------------- */
+let advancing = false, earlyAt = 0;
+async function setStep(i) {
+  if (i < 0 || i >= FLOW.length) return;
+  advancing = true;
+  const f = FLOW[i], now = Date.now();
+  const g = { ...G, step: i, at: now, paused: 0, timerEnd: f.sec ? now + f.sec * 1000 : 0 };
+  if (f.id === 'roles' && !G.g) {
+    const ps = players(); if (ps.length < 3) { advancing = false; alert('Нужно хотя бы 3 игрока'); return; }
+    g.g = enc(ps[Math.floor(Math.random() * ps.length)].id);
+    g.w1 = Math.floor(Math.random() * W1.length); g.w4 = Math.floor(Math.random() * W4.length);
+    g.tw = Math.floor(Math.random() * TW.length); g.qs = shuffle(QS.map((_, j) => j)).slice(0, 3);
+  }
+  if (f.id === 'gift_open' && !G.coal) {
+    const gp = grinch(), picks = ((R.gset || {})[gp] || []).filter(b => b >= 0 && b < BOXES);
+    const rest = shuffle([...Array(BOXES).keys()].filter(b => !picks.includes(b)));
+    const coal = [...new Set(picks)].slice(0, COAL_MAX); while (coal.length < COAL_MAX) coal.push(rest.shift());
+    g.coal = enc(JSON.stringify(coal)); g.order = shuffle(players().map(p => p.id)); g.gseed = Math.floor(Math.random() * GIFTS.length);
+  }
+  try { await store.put('game', g); G = g; R.game = g; } catch (e) { alert('Нет связи с базой: ' + e.message); }
+  earlyAt = 0; advancing = false; lastKey = ''; render();
+}
+function stepDone() {
+  const f = step();
+  if (f.id === 'r1_write') return allIn(R.c1);
+  if (f.id === 'r4_write') return allIn(R.c4);
+  if (f.id === 'r2_write') return allIn(R.toast);
+  if (f.id === 'r3_q') return allIn((R.q || {})[f.qi]);
+  if (f.snow) return allIn((R.snow || {})[f.snow]);
+  if (f.id === 'vote') return allIn(R.vote);
+  if (f.id === 'trick') return tricksAllowed() === 0 || Array.isArray(R.trick);
+  if (f.id === 'count') return countState().done;
+  if (f.id === 'gift_setup') return allIn(R.gset);
+  if (f.id === 'gift_open') return giftState().done;
+  return false;
+}
+let turnSeen = { n: -1, at: 0 }, autoOpening = false;
+async function giftAuto() {
+  const s = giftState(); if (s.done || !s.turn || autoOpening) return;
+  const now = Date.now();
+  if (turnSeen.n !== s.opened.length) { turnSeen = { n: s.opened.length, at: now }; return; }
+  if (now - turnSeen.at > TURN_MS + 1000) {
+    const free = [...Array(BOXES).keys()].filter(b => !s.byBox[b]); if (!free.length) return;
+    autoOpening = true;
+    try { await store.put('gopen/' + free[Math.floor(Math.random() * free.length)], { pid: s.turn, t: TS, auto: true }); } catch (e) {}
+    autoOpening = false;
+  }
+}
+function hostAuto() {
+  if (advancing) return; const f = step();
+  if (f.id === 'gift_open' && !G.paused) giftAuto();
+  if (!f.sec || G.paused) return;
+  const now = Date.now();
+  if (G.timerEnd && now > G.timerEnd + 600) { setStep(G.step + 1); return; }
+  if (stepDone()) { if (!earlyAt) earlyAt = now + (['count', 'gift_open'].includes(f.id) ? 3500 : 1800); else if (now > earlyAt) setStep(G.step + 1); } else earlyAt = 0;
+}
+async function newGame() {
+  if (!confirm('Начать новую игру? Все ответы и игроки будут удалены.')) return;
+  await store.put('', { game: { step: 0, gid: Date.now() } }); lastKey = ''; await pull();
+}
+function hostBar() {
+  const bar = $('#hostbar'); if (!IS_HOST) return;
+  const f = step();
+  bar.innerHTML = `
+    <span><span class="dot" style="background:${dbOk ? 'var(--green)' : 'var(--red)'}"></span>${store.mode === 'local' ? 'Локальный режим (только этот браузер)' : dbOk ? 'База на связи' : 'Нет связи с базой'}</span>
+    <span class="muted">· шаг ${G.step + 1}/${FLOW.length} · игроков: ${players().length}</span>
+    <span class="sp"></span>
+    <button class="btn ghost" id="sndbtn" title="Звук">${SND.on ? '🔊' : '🔇'}</button>
+    <button class="btn ghost" id="hbNew">Новая игра</button>
+    ${f.sec ? `<button class="btn ghost" id="hbPause">${G.paused ? '▶ Продолжить' : '⏸ Пауза'}</button>` : ''}
+    ${f.sec && !G.paused ? '<button class="btn ghost" id="hbPlus">+20 сек</button>' : ''}
+    ${f.snow ? '<button class="btn ghost" id="hbTalk">⏱ 1 мин на обсуждение</button>' : ''}
+    <button class="btn ghost" id="hbBack" ${G.step === 0 ? 'disabled' : ''}>← Назад</button>
+    <button class="btn" id="hbNext" ${G.step >= FLOW.length - 1 ? 'disabled' : ''}>${G.step === 0 ? 'Раздать роли →' : 'Дальше →'}</button>`;
+  $('#hbNew').onclick = newGame;
+  $('#sndbtn').onclick = () => { SND.on = !SND.on; localStorage.setItem('grinch_snd', SND.on ? '1' : '0'); if (SND.on) SND.chime(); hostBar(); };
+  bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => SND.c(), { once: true }));
+  $('#hbBack').onclick = () => setStep(G.step - 1);
+  $('#hbNext').onclick = () => setStep(G.step + 1);
+  if ($('#hbPause')) $('#hbPause').onclick = async () => { const now = Date.now();
+    const g = G.paused ? { ...G, paused: 0, timerEnd: now + G.paused } : { ...G, paused: Math.max(1000, G.timerEnd - now), timerEnd: 0 };
+    await store.put('game', g); G = g; lastKey = ''; render(); };
+  if ($('#hbTalk')) $('#hbTalk').onclick = async () => { const g = { ...G, timerEnd: Date.now() + 60000 }; await store.put('game', g); G = g; };
+  if ($('#hbPlus')) $('#hbPlus').onclick = async () => { const g = { ...G, timerEnd: Math.max(G.timerEnd, Date.now()) + 20000 }; await store.put('game', g); G = g; };
+}
+
+/* ---------------- общие куски ---------------- */
+function cloudHTML(items, big) {
+  const cols = ['#FFD66B', '#9FE3FF', '#F4F1FF', '#7BD15A', '#FF9AA6', '#C9B6FF'];
+  if (!items.length) return `<div class="cloud"><span class="muted" style="font-family:var(--body);font-size:${big ? 26 : 16}px">Пока пусто… кто первый?</span></div>`;
+  return `<div class="cloud">${items.map(x => { const hsh = hash(x.w); const size = (big ? 30 : 18) + (hsh % (big ? 30 : 14)); const rot = (hsh % 9) - 4;
+    return `<span style="font-size:${size}px;color:${cols[hsh % cols.length]};transform:rotate(${rot}deg)">${esc(x.w)}</span>`; }).join('')}</div>`;
+}
+function chipsHTML(obj) { return `<div class="chips">${players().map(p => `<span class="chip ${obj && obj[p.id] != null ? 'ok' : ''}">${esc(p.name)}</span>`).join('')}</div>`; }
+function snowboardHTML(includeCurrent) {
+  const t = snowTally(includeCurrent); if (!t.length) return '';
+  return `<div class="card c"><h3>❄️ Сугробы подозрений</h3><div class="snowboard">${t.map(([id, n]) => `<div>${esc(nameOf(id))} · ${n} ${plural(n, 'снежок', 'снежка', 'снежков')}</div>`).join('')}</div></div>`;
+}
+const ORN = [[150,104],[124,150],[178,158],[100,212],[150,206],[204,220],[76,288],[122,276],[172,292],[222,282],[150,250],[252,306],[48,312]];
+const OCOL = ['#F25C6B','#FFD66B','#9FE3FF','#C9B6FF','#FF9AA6','#7BD15A','#FFB36B'];
+function bigTree(o) {
+  o = Object.assign({ lit: 0, mode: 'normal', star: false, labels: null, w: 320 }, o || {});
+  const n = o.labels ? o.labels.length : Math.min(o.lit, ORN.length);
+  const lights = [];
+  [[118,128,182,120],[92,186,208,178],[66,244,236,236],[40,306,262,298]].forEach((L, k) => { for (let i = 0; i <= 8; i++) { const x = L[0] + (L[2] - L[0]) * i / 8, y = L[1] + (L[3] - L[1]) * i / 8 + Math.sin(i * 1.3) * 6; lights.push(`<circle class="tw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${OCOL[(i + k) % OCOL.length]}" style="animation-delay:${((i * 7 + k * 3) % 10) / 6}s;filter:drop-shadow(0 0 4px ${OCOL[(i + k) % OCOL.length]})"/>`); } });
+  const orns = ORN.slice(0, n).map((p, i) => {
+    const col = OCOL[i % OCOL.length];
+    const fall = o.mode === 'lose' ? `class="orn fall" style="--fx:${(250 - p[0]).toFixed(0)}px;--fy:${(345 - p[1]).toFixed(0)}px;animation-delay:${4 + i * .22}s"` : `class="orn on" style="animation-delay:${o.mode === 'win' ? 3.4 + i * .12 : i * .08}s"`;
+    return `<g ${fall}><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${col}" style="filter:drop-shadow(0 0 7px ${col})"/><circle cx="${p[0] - 3.5}" cy="${p[1] - 3.5}" r="3" fill="#fff" opacity=".55"/><rect x="${p[0] - 3}" y="${p[1] - 14}" width="6" height="4" rx="1" fill="#C9A24B"/>${o.labels ? `<text x="${p[0]}" y="${p[1] + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#1A1030" font-family="Manrope,sans-serif">${i + 1}</text>` : ''}</g>`;
+  }).join('');
+  const starOn = o.mode === 'win' || o.star || (o.labels && o.mode !== 'lose');
+  const sack = o.mode === 'lose' ? `<g class="fadein" style="animation-delay:3.6s"><path d="M228 360 Q214 326 236 312 L264 312 Q286 326 272 360 Z" fill="#3E8A35" stroke="#7BD15A" stroke-width="2"/><path d="M234 314 Q250 300 266 314" fill="none" stroke="#C9A24B" stroke-width="3"/><text x="250" y="346" text-anchor="middle" font-size="14" font-weight="800" fill="#D9FFC9" font-family="Manrope,sans-serif">G</text></g>` : '';
+  return `<div class="bt" style="max-width:${o.w}px;margin:0 auto"><svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F9A55"/><stop offset="1" stop-color="#14532D"/></linearGradient></defs>
+    <ellipse cx="150" cy="364" rx="120" ry="12" fill="rgba(255,255,255,.08)"/>
+    <rect x="136" y="328" width="28" height="34" rx="4" fill="#7A4A23"/>
+    <polygon points="150,200 288,330 12,330" fill="url(#tg)"/><polygon points="150,140 262,266 38,266" fill="url(#tg)"/>
+    <polygon points="150,80 236,194 64,194" fill="url(#tg)"/><polygon points="150,34 206,132 94,132" fill="url(#tg)"/>
+    ${lights.join('')}${orns}
+    <polygon class="${starOn ? 'star' : ''}" points="150,4 157,20 175,21 161,32 166,50 150,40 134,50 139,32 125,21 143,20" fill="${starOn ? '#FFD66B' : '#3A4466'}" ${o.mode === 'lose' ? 'opacity=".35"' : ''}/>
+    ${sack}
+  </svg></div>`;
+}
+function treeSVG(n) { return bigTree({ lit: Math.round(n / 5 * ORN.length), star: n >= 4, w: IS_HOST ? 280 : 200 }); }
+const EMBLEM = `<svg class="emblem" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="#163B19" stroke="#7BD15A" stroke-width="4"/><polygon points="50,14 59,38 84,38 64,53 72,78 50,63 28,78 36,53 16,38 41,38" fill="#7BD15A"/><circle cx="74" cy="34" r="13" fill="#163B19"/><path d="M38 52 l6 4 6-4 6 4 6-4" stroke="#163B19" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const FX = {
+  shake() { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 500); },
+  burst(chars, n = 18, spread = 1) { for (let i = 0; i < n; i++) { const e = document.createElement('div'); e.className = 'fx'; e.textContent = chars[i % chars.length];
+    const a = Math.random() * 6.28, d = (180 + Math.random() * 320) * spread; e.style.setProperty('--dx', Math.cos(a) * d + 'px'); e.style.setProperty('--dy', Math.sin(a) * d * .8 + 'px'); e.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    e.style.fontSize = (22 + Math.random() * 26) + 'px'; e.style.animationDelay = (Math.random() * .25) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 2200); } },
+  flash(text, color) { const e = document.createElement('div'); e.className = 'flash'; e.textContent = text; e.style.color = color || 'var(--red)'; document.body.appendChild(e); setTimeout(() => e.remove(), 1200); },
+  buzz(ms) { try { if (!IS_HOST && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+};
+const SND = {
+  ctx: null, on: localStorage.getItem('grinch_snd') !== '0',
+  c() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  tone(f, d, t = 0, type = 'sine', v = .14) { if (!IS_HOST || !this.on) return; const c = this.c(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), s0 = c.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, s0); g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(v, s0 + .015); g.gain.exponentialRampToValueAtTime(.0008, s0 + d); o.connect(g); g.connect(c.destination); o.start(s0); o.stop(s0 + d + .05); },
+  tick() { this.tone(1400, .08, 0, 'square', .05); },
+  chime() { [1319, 1760, 2093].forEach((f, i) => this.tone(f, .5, i * .07, 'sine', .1)); },
+  boom() { this.tone(90, .5, 0, 'square', .2); this.tone(60, .6, .03, 'sawtooth', .15); },
+  coal() { this.tone(160, .35, 0, 'sawtooth', .14); this.tone(110, .5, .15, 'sawtooth', .12); },
+  whoosh() { this.tone(900, .15, 0, 'triangle', .06); this.tone(500, .2, .06, 'triangle', .05); },
+  drum() { for (let i = 0; i < 22; i++) this.tone(140 + (i % 2) * 20, .09, i * .13, 'triangle', .05 + i * .004); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, .45, i * .16, 'triangle', .13)); },
+  grinch() { [392, 370, 349, 262].forEach((f, i) => this.tone(f, .6, i * .28, 'sawtooth', .09)); this.tone(98, 1.4, 1.1, 'square', .08); }
+};
+function statusOf(id) { const i = players().findIndex(p => p.id === id); return STATUSES[((i < 0 ? hash(id) : i) + (G.gid || 0)) % STATUSES.length]; }
+const STATUSES = ['пришёл(ла) с мандаринами 🍊', 'уже в свитере с оленем 🦌', 'принёс(ла) тазик оливье 🥗', 'проверяет гирлянду 💡', 'ищет Гринча под столом 🔦', 'держит бенгальский огонь ✨', 'спрятал(а) подарки 🎁', 'репетирует тост 🥂', 'подозревает всех 🧐', 'уже загадал(а) желание 🌟', 'в шапке Деда Мороза 🎅', 'греется глинтвейном ☕'];
+function awards() {
+  const g = grinch(), v = verdict(), A = {}; const add = (id, e, t, d, gr) => { if (!id || !(R.players || {})[id]) return; (A[id] = A[id] || []).push({ e, t, d, gr }); };
+  add(g, v.who === 'grinch' ? '😈' : '🫣', v.who === 'grinch' ? 'Гринч года' : 'Почти украл(а) Новый год', v.who === 'grinch' ? 'Обвёл(а) всю команду вокруг пальца' : 'Был(а) так близко…', true);
+  const st = snowTally(true).filter(([id]) => id !== g); if (st[0]) add(st[0][0], '❄️', 'Самый подозрительный эльф', `Собрал(а) ${st[0][1]} ${plural(st[0][1], 'снежок', 'снежка', 'снежков')} — и всё мимо`);
+  const sharp = Object.entries(R.vote || {}).filter(([vv, t]) => t === g && vv !== g).map(([vv]) => vv); sharp.forEach(id => add(id, '🔍', 'Чуйка года', 'Раскусил(а) Гринча'));
+  const cs = countState(); const ct = Object.entries(cs.counted).sort((x, y) => y[1] - x[1])[0]; if (ct && ct[0] !== g) add(ct[0], '🥁', 'Метроном команды', `Назвал(а) ${ct[1]} ${plural(ct[1], 'число', 'числа', 'чисел')} в «Считаем до 10»`);
+  const gs = giftState(); const gc = {}; gs.opened.filter(o => !o.coal && !o.auto).forEach(o => { gc[o.pid] = (gc[o.pid] || 0) + 1; }); const gt = Object.entries(gc).sort((x, y) => y[1] - x[1])[0]; if (gt) add(gt[0], '🍀', 'Везунчик', `Достал(а) ${gt[1]} ${plural(gt[1], 'подарок', 'подарка', 'подарков')} из-под ёлки`);
+  const c1 = cloudOf('c1')[0]; if (c1) add(c1.id, '⚡', 'Самый смелый', 'Первым(ой) написал(а) в облако слов');
+  players().forEach(p => { if (!A[p.id]) add(p.id, '💛', 'Душа команды', 'Без тебя этот Новый год был бы не тот'); });
+  return players().map(p => ({ id: p.id, name: p.name, list: A[p.id] || [] }));
+}
+function awardCards() { // для общего экрана: одна карточка на человека + общая «Чуйка года»
+  const all = awards(), cards = [], sharp = [];
+  all.forEach(p => { const own = p.list.filter(a => a.t !== 'Чуйка года'); if (p.list.some(a => a.t === 'Чуйка года')) sharp.push(p.name);
+    if (own[0]) cards.push({ ...own[0], name: p.name }); else if (!p.list.length) cards.push({ e: '💛', t: 'Душа команды', d: 'Без тебя этот Новый год был бы не тот', name: p.name }); });
+  if (sharp.length) cards.splice(1, 0, { e: '🔍', t: 'Чуйка года', d: 'Раскусили Гринча', name: sharp.join(', ') });
+  return cards;
+}
+function pickHTML(exceptMe, selected) {
+  return `<div class="pick">${players().filter(p => !exceptMe || p.id !== ME).map(p => `<button data-pid="${p.id}" class="${selected === p.id ? 'sel' : ''}">${esc(p.name)}</button>`).join('')}</div>`;
+}
+function bindPick(cb) { document.querySelectorAll('.pick button').forEach(b => b.onclick = () => cb(b.dataset.pid, b)); }
+function boxHTML(b, s, o) {
+  const op = s.byBox[b];
+  if (op) return op.coal ? `<div class="box coal"><div class="em">⚫</div><div class="nm">уголь</div><div class="by">${esc(nameOf(op.pid))}${op.auto ? ' · авто' : ''}</div></div>`
+    : `<div class="box open"><div class="em">🎁</div><div class="nm">${esc(s.giftName(b))}</div><div class="by">${esc(nameOf(op.pid))}${op.auto ? ' · авто' : ''}</div></div>`;
+  return `<div class="box ${o.can ? 'go' : ''}" ${o.can ? `data-open="${b}"` : ''}><span>${b + 1}</span>${o.showCoal && s.coal.includes(b) ? '<div class="mark">⚫</div>' : ''}</div>`;
+}
+function countTallyHTML(s) {
+  const t = Object.entries(s.coll).sort((a, b) => b[1] - a[1]);
+  return t.length ? `<div class="snowboard">${t.map(([id, n]) => `<div>💥 ${esc(nameOf(id))} × ${n}</div>`).join('')}</div>` : '<p class="muted">Ни одного сбоя!</p>';
+}
+const INTRO = {
+  cloud1: { k: 'Раунд 1 из 6', t: 'Облако слов', sub: 'Тема: новогодний стол', rules: ['Все видят загаданное блюдо. Гринч не видит ничего', 'Напиши одну ассоциацию — она сразу появится в облаке', 'Повторять чужие слова нельзя. Само слово писать нельзя', 'Пиши так, чтобы свои поняли, а Гринч — нет', 'На всё 60 секунд. Кто тянет до последнего — подозрителен'] },
+  count: { k: 'Раунд 2 из 6', t: 'Считаем до 10', sub: 'Молча, без договорённостей', rules: ['На телефоне одна кнопка. Каждое нажатие — следующее число', 'Нажали двое почти одновременно — счёт сгорает, начинаем с 1', 'Два раза подряд нажимать нельзя', 'Дошли до 10 за 90 секунд — игрушка на ёлку', 'Гринч будет сбивать счёт. На экране видно, кто попадает в сбои'] },
+  toast: { k: 'Раунд 3 из 6', t: 'Тост с подвохом', sub: 'Пожелание команде на 2027 год', rules: ['Напиши тост команде: 1–2 предложения', 'Гринч получил тайное слово и должен незаметно спрятать его в своём тосте', 'Потом читаем все тосты и ищем, где что-то звучит натянуто'] },
+  alike: { k: 'Раунд 4 из 6', t: 'Думаем одинаково', sub: '3 вопроса, 4 варианта ответа', rules: ['Цель — ответить так же, как большинство', 'Совпали хотя бы NEED — вешаем игрушку на ёлку', 'Гринч постарается всё испортить. Смотрите, кто выбивается'] },
+  gift: { k: 'Раунд 5 из 6', t: 'Подарки с углём', sub: '12 коробок под ёлкой', rules: ['Гринч тайно положил уголь в 3 коробки', 'Открываем коробки по очереди, у каждого 15 секунд на ход', 'Набрали 6 подарков раньше, чем 3 угля, — игрушка на ёлку', 'Гринч знает, где уголь. Следите, кто какие коробки обходит'] },
+  cloud2: { k: 'Раунд 6 из 6', t: 'Облако слов', sub: 'Тема: новогодний фильм', rules: ['Всё как в первом раунде, но теперь вы знаете все трюки', 'Одна ассоциация, без повторов и без названия фильма', 'Хитрите: Гринч уже учится'] }
+};
+INTRO[1] = INTRO.cloud1; INTRO[2] = INTRO.toast; INTRO[4] = INTRO.cloud2;
+function introRules(r) { return INTRO[r].rules.map(x => x.replace('NEED', `${need()} из ${players().length}`)); }
+
+/* ---------------- экраны игрока ---------------- */
+function viewPlayer() {
+  const f = step();
+  if (!inGame()) {
+    return { key: 'join', html: `
+      <div class="c"><div class="kicker">Новогодний синк</div><h1>Кто украл Новый год?</h1>
+      <p class="muted" style="margin-top:10px">Среди нас Гринч. Найдём его до курантов</p></div>
+      <div class="card stack"><h3>Как тебя зовут?</h3>
+      <input class="f" id="nm" maxlength="20" placeholder="Имя" value="${esc(MYNAME)}" autocomplete="off">
+      <div class="err" id="er"></div><button class="btn" id="go">Войти в игру</button></div>`,
+      bind() {
+        const go = async () => { const v = $('#nm').value.trim(); if (!v) { $('#er').textContent = 'Напиши имя'; return; }
+          if (players().some(p => p.id !== ME && norm(p.name) === norm(v))) { $('#er').textContent = 'Такое имя уже есть — добавь букву фамилии'; return; }
+          MYNAME = v; localStorage.setItem('grinch_name', v); await send('players/' + ME, { name: v, t: TS }); };
+        $('#go').onclick = go; $('#nm').onkeydown = e => { if (e.key === 'Enter') go(); };
+      } };
+  }
+  const head = (k, t) => `<div class="c"><div class="kicker">${k}</div><h2>${t}</h2></div>`;
+  const watch = (k, t, extra = '') => ({ key: 'w' + G.step + t, html: head(k, t) + `<div class="card c muted">Смотри на общий экран 👀</div>${extra}` });
+
+  if (f.id === 'lobby') return { key: 'lobby', html: head('Ты в игре', esc(MYNAME)) + `<div class="card c"><p>Твой статус: <b>${esc(statusOf(ME))}</b></p><p class="muted" style="margin-top:6px">Ждём остальных и ведущего</p></div><div id="dyn"></div>`, dyn: () => chipsHTML() };
+
+  if (f.id === 'roles') {
+    const g = amGrinch();
+    return { key: 'roles' + g + !!local.showRole, html: head('Твоя роль', 'Загляни тайком') + `
+      <div class="card c role-hide ${local.showRole ? 'rolecard' + (g ? ' gr' : '') : ''}" id="rc">${local.showRole ? (g
+        ? `${EMBLEM}<h2 style="color:var(--green)">Ты Гринч</h2><p style="margin-top:10px">Никто, кроме тебя, этого не знает. В облаках слов ты не увидишь загаданное слово — подглядывай за другими. В остальных раундах будут приходить тайные задания. Не попадись!</p>`
+        : `<div style="font-size:64px">🧝</div><h2>Ты эльф</h2><p style="margin-top:10px">Среди вас Гринч. Он не знает слов в облаках и тайно портит праздник. Следи, кто выбивается, и кидай в него снежки</p>`)
+        : `<div style="font-size:64px">🎁</div><p><b>Нажми, чтобы открыть</b></p><p class="muted">Прикрой экран от соседей</p>`}</div>
+      ${local.showRole ? '<p class="c muted">Нажми ещё раз, чтобы спрятать</p>' : ''}`,
+      bind() { $('#rc').onclick = () => { local.showRole = !local.showRole; lastKey = ''; render(); }; } };
+  }
+
+  if (f.id === 'intro') { const I = INTRO[f.k]; return { key: 'i' + G.step, html: head(I.k, I.t) + `<div class="card"><p class="muted" style="margin-bottom:8px">${I.sub}</p><ul style="padding-left:20px" class="stack">${introRules(f.k).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+    (amGrinch() && f.k === 'toast' ? `<div class="secret">🤫 <b>Тайное задание:</b> в тосте должно прозвучать слово <b>«${esc(tw().w)}»</b>. Так, чтобы никто не заметил</div>` : '') +
+    (amGrinch() && f.k === 'count' ? `<div class="secret">🤫 <b>Тайное задание:</b> не дай команде досчитать до 10. Нажимай одновременно с другими, но не слишком часто, иначе тебя вычислят</div>` : '') +
+    (amGrinch() && f.k === 'gift' ? `<div class="secret">🤫 <b>Тайное задание:</b> сейчас ты спрячешь уголь в 3 коробки. Потом знай, где он, но иногда открывай уголь сам, чтобы не выдать себя</div>` : '') +
+    (amGrinch() && f.k === 'alike' ? `<div class="secret">🤫 <b>Тайное задание:</b> сорви совпадение хотя бы в 2 вопросах из 3. Но не выбивайся слишком явно</div>` : '') };
+  }
+
+  if (f.id === 'r1_write' || f.id === 'r4_write') {
+    const n = f.id === 'r1_write' ? 1 : 4, key = 'c' + n, W = n === 1 ? w1() : w4(), mine = (R[key] || {})[ME];
+    const card = amGrinch()
+      ? `<div class="secret c"><div style="font-size:40px">❓</div><b>Ты Гринч — слово скрыто</b><p class="muted" style="margin-top:6px">Подглядывай в облако и впиши что-то похожее</p></div>`
+      : `<div class="card c"><div class="muted">Загаданное слово</div><div class="word">${esc(W.w)}</div>${W.h ? `<div class="muted">${esc(W.h)}</div>` : ''}</div>`;
+    return { key: key + !!mine + amGrinch(), html: head(INTRO[n].k, 'Облако слов') + card + (mine
+      ? `<div class="card c">Твоё слово: <b>${esc(mine.w)}</b><br><span class="muted">Ждём остальных</span></div>`
+      : `<div class="card stack"><input class="f" id="cw" maxlength="24" placeholder="Одна ассоциация" autocomplete="off"><div class="err" id="er"></div><button class="btn" id="go">Отправить в облако</button></div>`) +
+      `<div class="card"><div class="muted c">Облако</div><div id="dyn"></div></div>`,
+      dyn: () => cloudHTML(cloudOf(key), false) + chipsHTML(R[key]),
+      bind() { if (mine) return; const go = async () => {
+        const v = $('#cw').value.trim(); const er = $('#er');
+        if (!v) { er.textContent = 'Напиши слово'; return; }
+        if (v.split(/\s+/).length > 3) { er.textContent = 'Покороче: одно-два слова'; return; }
+        if (!amGrinch() && hasKey(v, W.k)) { er.textContent = 'Само загаданное слово писать нельзя'; return; }
+        if (cloudOf(key).some(x => norm(x.w) === norm(v))) { er.textContent = 'Такое слово уже есть в облаке — придумай другое'; return; }
+        $('#go').disabled = true; try { await send(key + '/' + ME, { w: v, t: TS }); } catch (e) { $('#go').disabled = false; } };
+        $('#go').onclick = go; $('#cw').onkeydown = e => { if (e.key === 'Enter') go(); }; } };
+  }
+
+  if (f.snow) {
+    const thrown = ((R.snow || {})[f.snow] || {})[ME];
+    const gN = f.id === 'r1_snow' ? 1 : f.id === 'r4_snow' ? 4 : 0;
+    const needGuess = amGrinch() && gN && !((R['g' + gN] || {})[ME]);
+    if (needGuess) return { key: 'guess' + gN, html: head('Тайно, только для тебя', 'Угадай слово') + `
+      <div class="secret stack"><p>🤫 Какое слово было загадано? Угадаешь — в финале сможешь тайно перекинуть один голос с себя на кого-то другого. Никто не увидит твой ответ до конца игры</p>
+      <input class="f" id="gw" maxlength="40" placeholder="Твоя догадка" autocomplete="off"><button class="btn" id="go">Дальше → снежки</button></div>`,
+      bind() { const go = async () => { const v = $('#gw').value.trim() || '—'; await send('g' + gN + '/' + ME, v); }; $('#go').onclick = go; $('#gw').onkeydown = e => { if (e.key === 'Enter') go(); }; } };
+    return { key: 'snow' + G.step + !!thrown, html: head('💬 Обсуждаем', thrown ? 'Снежок полетел!' : 'В кого кинешь снежок?') + (thrown
+      ? `<div class="card c">Ты кинул(а) в <b>${esc(nameOf(thrown))}</b><br><span class="muted">Ждём остальных</span></div>`
+      : `<p class="c muted" style="margin:10px 0 14px">Обсудите вслух, кто подозрителен, и кидай снежок. Можно не спешить</p>${pickHTML(true)}`),
+      bind() { if (!thrown) bindPick(pid => send('snow/' + f.snow + '/' + ME, pid)); } };
+  }
+
+  if (f.id === 'r1_reveal' || f.id === 'r4_reveal') { const W = f.id === 'r1_reveal' ? w1() : w4(); return watch(INTRO[f.k].k, 'Слово было: ' + esc(W.w)); }
+
+  if (f.id === 'r2_write') {
+    const mine = (R.toast || {})[ME];
+    return { key: 'toast' + !!mine, html: head(INTRO[2].k, 'Тост с подвохом') + (amGrinch() ? `<div class="secret">🤫 Спрячь в тосте слово <b>«${esc(tw().w)}»</b> (можно в любой форме)</div>` : '') + (mine
+      ? `<div class="card"><div class="muted">Твой тост</div><p style="margin-top:6px">${esc(mine)}</p></div><p class="c muted">Ждём остальных</p>`
+      : `<div class="card stack"><textarea class="f" id="tt" maxlength="220" placeholder="Желаю нам в 2027…"></textarea><div class="err" id="er"></div><button class="btn" id="go">Поднять бокал 🥂</button></div>`) + `<div id="dyn"></div>`,
+      dyn: () => chipsHTML(R.toast),
+      bind() { if (mine) return; $('#go').onclick = async () => { const v = $('#tt').value.trim();
+        if (v.length < 8) { $('#er').textContent = 'Чуть подлиннее, это же тост'; return; }
+        if (amGrinch() && !hasKey(v, tw().k)) { $('#er').textContent = `Тайное слово «${tw().w}» не найдено в тосте`; return; }
+        $('#go').disabled = true; try { await send('toast/' + ME, v); } catch (e) { $('#go').disabled = false; } }; } };
+  }
+  if (f.id === 'r2_reveal') return watch(INTRO[2].k, 'Ищем спрятанное слово');
+
+  if (f.id === 'r3_q') {
+    const q = qOf(f.qi), mine = ((R.q || {})[f.qi] || {})[ME];
+    return { key: 'q' + G.step + (mine != null), html: head(`Вопрос ${f.qi + 1} из 3`, esc(q.q)) +
+      (amGrinch() ? `<div class="secret" style="margin-top:12px">🤫 Сорви совпадение, но незаметно</div>` : '<p class="c muted" style="margin-top:8px">Ответь так, как ответит большинство</p>') +
+      (mine != null ? `<div class="card c">Твой ответ: <b>${esc(q.o[mine])}</b><br><span class="muted">Ждём остальных</span></div>`
+        : `<div class="pick" style="margin-top:14px">${q.o.map((o, j) => `<button data-o="${j}">${esc(o)}</button>`).join('')}</div>`),
+      bind() { document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => send('q/' + f.qi + '/' + ME, +b.dataset.o)); } };
+  }
+  if (f.id === 'r3_a') { const a = alikeResult(f.qi); return watch(`Вопрос ${f.qi + 1} из 3`, a.ok ? '🎄 Совпало!' : 'Не совпало…'); }
+
+  if (f.id === 'count') {
+    return { key: 'count' + amGrinch(), html: head(INTRO.count.k, 'Считаем до 10') +
+      (amGrinch() ? `<div class="secret">🤫 Сбей счёт: жми одновременно с другими. Но не слишком часто</div>` : '<p class="c muted" style="margin-top:6px">Молча. Чувствуй команду</p>') + `<div id="dyn"></div>`,
+      dyn: () => { const s = countState(), mineLast = s.last === ME, lf = s.fails[s.fails.length - 1];
+        return `<div class="c" style="margin-top:14px"><div class="muted">Счёт</div><div class="word" style="font-size:64px;line-height:1">${s.n}</div><div style="font-weight:800;min-height:1.4em">${s.n ? esc(s.last === ME ? 'это ты' : nameOf(s.last)) : ''}</div></div>
+        <button class="bigbtn" data-press ${s.done || mineLast ? 'disabled' : ''}>${s.done ? '🎄 Дошли!' : mineLast ? 'Подожди других' : (s.n + 1)}</button>
+        ${lf && s.n < 3 ? `<div class="boom">💥 Сбой на ${lf.at + 1}: ${lf.pids.map(nameOf).map(esc).join(' и ')}</div>` : ''}`; },
+      bind() { $('#dyn').onclick = async e => { const b = e.target.closest('[data-press]'); if (!b || b.disabled) return; const now = Date.now(); if (local.lastPress && now - local.lastPress < 500) return; local.lastPress = now;
+        b.disabled = true; try { await store.put('cnt/' + ME + '_' + now.toString(36) + Math.random().toString(36).slice(2, 5), { pid: ME, t: TS }); } catch (er) {} pull(); }; } };
+  }
+  if (f.id === 'count_res') return watch(INTRO.count.k, countState().done ? '🎄 Досчитали!' : 'Не досчитали…');
+
+  if (f.id === 'gift_setup') {
+    const mine = (R.gset || {})[ME], sel = local.gsel || [], g = amGrinch();
+    return { key: 'gs' + sel.join(',') + !!mine + g, html: head(INTRO.gift.k, g ? 'Спрячь уголь' : 'Загадай подарки') +
+      (g ? `<div class="secret">🤫 Выбери 3 коробки, в которые положишь уголь. Запомни их!</div>` : `<p class="c muted" style="margin:6px 0 12px">Выбери 3 коробки, в которых, по-твоему, лучшие подарки</p>`) +
+      (mine ? `<div class="card c">Готово: коробки ${mine.map(b => b + 1).join(', ')}<br><span class="muted">Ждём остальных</span></div>`
+        : `<div class="boxes" style="margin-top:12px">${[...Array(BOXES).keys()].map(b => `<div class="box go ${sel.includes(b) ? 'sel' : ''}" data-b="${b}" style="animation:none"><span>${b + 1}</span>${sel.includes(b) ? `<div class="mark">${g ? '⚫' : '⭐'}</div>` : ''}</div>`).join('')}</div>
+          <button class="btn" id="go" style="margin-top:16px" ${sel.length === 3 ? '' : 'disabled'}>${sel.length === 3 ? 'Готово' : `Выбрано ${sel.length} из 3`}</button>`),
+      bind() { if (mine) return; document.querySelectorAll('[data-b]').forEach(el => el.onclick = () => { const b = +el.dataset.b; let s2 = [...(local.gsel || [])];
+          s2 = s2.includes(b) ? s2.filter(x => x !== b) : s2.length < 3 ? [...s2, b] : s2; local.gsel = s2; lastKey = ''; render(); });
+        $('#go').onclick = () => send('gset/' + ME, local.gsel); } };
+  }
+  if (f.id === 'gift_open') {
+    return { key: 'go' + amGrinch(), html: head(INTRO.gift.k, 'Подарки с углём') + `<div id="dyn"></div>`,
+      dyn: () => { const s = giftState(), my = s.turn === ME, g = amGrinch();
+        return `<div class="score"><span>🎁 ${s.gifts}/${GIFT_NEED}</span><span>⚫ ${s.coals}/${COAL_MAX}</span></div>
+        <div class="card c" style="margin:8px 0 12px;${my ? 'border-color:var(--gold)' : ''}">${s.done ? (s.ok ? '🎄 Подарки собраны!' : '⚫ Гринч победил в этом раунде') : my ? '<b style="color:var(--gold)">Твой ход! Открой коробку</b>' : 'Ходит: <b>' + esc(nameOf(s.turn)) + '</b>'}</div>
+        <div class="boxes">${[...Array(BOXES).keys()].map(b => boxHTML(b, s, { can: my && !s.byBox[b] && !s.done, showCoal: g })).join('')}</div>`; },
+      bind() { $('#dyn').onclick = async e => { const el = e.target.closest('[data-open]'); if (!el || local.opening) return; const s = giftState(); const b = +el.dataset.open;
+        if (s.turn !== ME || s.byBox[b] || s.done) return; local.opening = true; try { await store.put('gopen/' + b, { pid: ME, t: TS }); } catch (er) {} local.opening = false; pull(); }; } };
+  }
+  if (f.id === 'gift_res') return watch(INTRO.gift.k, giftState().ok ? '🎄 Подарки собраны!' : '⚫ Уголь победил');
+
+  if (f.id === 'vote') {
+    const mine = (R.vote || {})[ME];
+    return { key: 'vote' + !!mine, html: head('Финал', 'Кто Гринч?') + (mine
+      ? `<div class="card c">Твой голос: <b>${esc(nameOf(mine))}</b><br><span class="muted">Ждём остальных</span></div>`
+      : `<p class="c muted" style="margin:10px 0 14px">Голос один, переголосовать нельзя</p>${pickHTML(true)}`),
+      bind() { if (!mine) bindPick(pid => { if (confirm('Голосуешь за ' + nameOf(pid) + '?')) send('vote/' + ME, pid); }); } };
+  }
+  if (f.id === 'trick') {
+    if (!amGrinch()) return { key: 'trick', html: head('Финал', 'Гринч колдует…') + `<div class="card c"><div style="font-size:56px">🎭</div><p>Если Гринч угадывал слова в облаках, сейчас он может тайно перекинуть голоса</p></div>` };
+    const n = tricksAllowed(), done = Array.isArray(R.trick), sel = local.trick || [];
+    if (!n) return { key: 'trick0', html: head('Финал', 'Обманок нет') + `<div class="secret c">Ты не угадал(а) ни одного слова, перекинуть голоса нельзя. Делай вид, что колдуешь 🙂</div>` };
+    return { key: 'trick' + done + sel.join(','), html: head('Тайно, только для тебя', '🎭 Обманка') + (done
+      ? `<div class="secret c">Готово! Голоса перекинуты на: <b>${R.trick.map(nameOf).map(esc).join(', ')}</b></div>`
+      : `<div class="secret"><p>Ты угадал(а) ${n === 2 ? 'оба слова' : 'одно слово'} — можешь перекинуть ${n === 2 ? 'два голоса' : 'один голос'} с себя на другого. Выбери на кого${n === 2 ? ' (можно на одного и того же дважды — нажми два раза)' : ''}</p></div>
+        <div class="pick" style="margin-top:12px">${players().filter(p => p.id !== ME).map(p => `<button data-pid="${p.id}" class="${sel.includes(p.id) ? 'sel' : ''}">${esc(p.name)}${sel.filter(x => x === p.id).length > 1 ? ' ×2' : ''}</button>`).join('')}</div>
+        <button class="btn" id="go" style="margin-top:14px" ${sel.length ? '' : 'disabled'}>Перекинуть (${sel.length} из ${n})</button>`),
+      bind() { if (done) return; bindPick(pid => { let t = [...(local.trick || [])]; t = t.length < n ? [...t, pid] : [...t.slice(1), pid]; local.trick = t; lastKey = ''; render(); });
+        $('#go').onclick = () => send('trick', local.trick || []); } };
+  }
+  if (f.id === 'vote_result') return watch('Финал', 'Команда сделала выбор');
+  if (f.id === 'reveal') { const v = verdict(), g = amGrinch(), won = (v.who === 'grinch') === g;
+    const msg = g ? (v.who === 'grinch' ? 'Ты победил(а)! Никто тебя не раскусил 💚' : 'Тебя поймали! Новый год спасён 🎄') : (v.who === 'team' ? 'Команда победила! Ты помог(ла) спасти праздник 🎄' : 'Гринч обвёл вас вокруг пальца 😈');
+    return { key: 'rev', fxEnd: v.who, html: `<div class="drumwrap"><div class="kicker" style="margin-top:20px">Финал</div><h2>Гринчем был(а)…</h2><div class="drum">🥁</div><div class="cnt3"><span>3</span> <span>2</span> <span>1</span></div></div>
+      <div class="c d1"><div class="kicker">Гринчем был(а)</div><div class="big-reveal" style="font-size:52px">${esc(nameOf(grinch()))}</div></div>
+      <div class="card c d2 ${g ? 'rolecard gr' : ''}" style="animation-name:fadein"><div class="ending ${v.who}">${won ? 'Победа!' : 'Поражение…'}</div><p style="margin-top:10px;font-size:19px">${msg}</p></div>
+      <div class="d3">${bigTree({ lit: ORN.length, mode: v.who === 'team' ? 'win' : 'lose', w: 240 })}</div>` }; }
+  if (f.id === 'awards') { const me = awards().find(x => x.id === ME);
+    return { key: 'aw', html: head('Награды', '🏆 Твоя номинация') + `<div class="awards" style="margin-top:14px">${(me ? me.list : []).map((a, i) => `<div class="award ${a.gr ? 'gr' : ''}" style="animation-delay:${i * .2}s"><div class="e">${a.e}</div><div class="t">${esc(a.t)}</div><div class="d">${esc(a.d)}</div></div>`).join('')}</div><p class="c muted" style="margin-top:14px">Остальные награды — на общем экране</p>` }; }
+  if (f.id === 'postcard') return { key: 'pc', fxEnd: 'pc', html: head('С Новым 2027 годом!', '🎄 Открытка команды') + bigTree({ labels: players().filter(p => (R.toast || {})[p.id]), w: 220 }) + `<div class="stack">${players().filter(p => (R.toast || {})[p.id]).map((p, i) => `<div class="toast"><div class="who"><span class="dot" style="background:${OCOL[i % OCOL.length]}"></span>${i + 1}. ${esc(p.name)}</div>${esc(R.toast[p.id])}</div>`).join('')}</div>` };
+  return watch('', '…');
+}
+
+/* ---------------- экраны ведущего ---------------- */
+function playerLink() { const u = new URL(location.href); u.hash = ''; u.searchParams.delete('host'); if (DB && !CFG.DB_URL) u.searchParams.set('db', DB); return u.toString(); }
+function viewHost() {
+  const f = step();
+  const H = (k, t, sub = '') => `<div class="c"><div class="kicker">${k}</div><h1>${t}</h1>${sub ? `<p class="muted" style="margin-top:12px">${sub}</p>` : ''}</div>`;
+
+  if (f.id === 'lobby') return { key: 'lobby', html: `<div class="grid2" style="align-items:center;grid-template-columns:340px 1fr"><div>${bigTree({ lit: ORN.length, star: true, w: 320 })}</div><div>` + H('Новогодний синк', 'Кто украл Новый год?', 'Среди нас Гринч. Он хочет испортить праздник. Найдём его до курантов') +
+    `<div class="card c"><div class="muted">Открой на телефоне</div><div class="link" style="margin-top:6px">${esc(playerLink())}</div></div></div></div><div class="card"><div id="dyn"></div></div>`,
+    dyn: () => `<h3 class="c" style="margin-bottom:14px">В игре · ${players().length}</h3>` + (players().length ? `<div class="lobbylist">${players().map(p => `<div><b>${esc(p.name)}</b><span>${esc(statusOf(p.id))}</span></div>`).join('')}</div>` : '<p class="muted c">Пока никого. Ждём гостей…</p>') };
+
+  if (f.id === 'roles') return { key: 'roles', html: `<div class="c">${EMBLEM.replace('class="emblem"', 'class="emblem" style="width:120px;height:120px"')}</div>` + H('Роли розданы', 'Загляните в телефон', 'Так, чтобы никто не подсмотрел') + `
+    <div class="card"><ul style="padding-left:28px" class="stack">
+      <li>Один из нас — <b style="color:var(--green)">Гринч</b>. Кто — знает только он сам</li>
+      <li>6 раундов. В каждом у Гринча своя тайная пакость</li>
+      <li>После каждого раунда — обсуждение: спорим вслух и кидаем ❄️ снежки в тех, кого подозреваем</li>
+      <li>В конце голосуем. Поймали Гринча — Новый год спасён</li>
+      <li>Угадает Гринч слово из облака — в финале сможет тайно перекинуть один голос с себя на другого</li></ul></div>` };
+
+  if (f.id === 'intro') { const I = INTRO[f.k]; return { key: 'i' + G.step, html: H(I.k, I.t, I.sub) + `<div class="card"><ul style="padding-left:28px" class="stack">${introRules(f.k).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` + (['count', 'alike', 'gift'].includes(f.k) ? treeSVG(ornaments()) : '') + snowboardHTML(true) }; }
+
+  if (f.id === 'r1_write' || f.id === 'r4_write') { const n = f.id === 'r1_write' ? 1 : 4, key = 'c' + n;
+    return { key: key, html: H(INTRO[n].k + ' · ' + INTRO[n].sub, 'Облако слов') + `<div class="card"><div id="dyn"></div></div>`,
+      dyn: () => cloudHTML(cloudOf(key), true) + chipsHTML(R[key]) }; }
+
+  if (f.snow) return { key: 'snow' + G.step, html: H('Между раундами', '💬 Обсуждаем и кидаем снежки', 'Кто ведёт себя подозрительно? Спорьте вслух — и кидайте снежок с телефона') +
+    (f.id === 'r1_snow' || f.id === 'r4_snow' ? '<p class="c muted">Облако пока не раскрываем</p>' : '') + `<div class="card c"><div id="dyn"></div></div>` + snowboardHTML(false),
+    dyn: () => chipsHTML((R.snow || {})[f.snow]) };
+
+  if (f.id === 'r1_reveal' || f.id === 'r4_reveal') { const n = f.id === 'r1_reveal' ? 1 : 4, W = n === 1 ? w1() : w4(), items = cloudOf('c' + n);
+    return { key: 'rv' + n, html: H(INTRO[n].k, 'Слово было: <span style="color:var(--gold)">' + esc(W.w) + '</span>', W.h || '') + `
+      <div class="grid2"><div class="card">${cloudHTML(items, true)}</div>
+      <div class="card"><h3 style="margin-bottom:8px">Кто что написал — по порядку</h3><div class="rows">${items.map((x, i) => `<div><span class="n">${i + 1}</span><span class="who">${esc(nameOf(x.id))}</span><span class="what">${esc(x.w)}</span>${i === items.length - 1 && items.length > 2 ? '<span class="muted">· последним</span>' : ''}</div>`).join('') || '<p class="muted">Никто не успел</p>'}</div></div></div>` + snowboardHTML(true) }; }
+
+  if (f.id === 'r2_write') return { key: 'r2w', html: H(INTRO[2].k, 'Пишем тосты 🥂', 'Где-то среди них Гринч прячет тайное слово') + `<div class="card c"><div id="dyn"></div></div>`, dyn: () => chipsHTML(R.toast) };
+  if (f.id === 'r2_reveal') return { key: 'r2r', html: H(INTRO[2].k, 'Где спряталось слово?', 'Читаем по очереди вслух. В каком тосте прячется Гринч?') +
+    `<div class="grid2">${players().filter(p => (R.toast || {})[p.id]).map(p => `<div class="toast"><div class="who">${esc(p.name)}</div>${esc(R.toast[p.id])}</div>`).join('') || '<p class="muted">Тостов нет</p>'}</div>` };
+
+  if (f.id === 'r3_q') { const q = qOf(f.qi); return { key: 'q' + G.step, html: H(`Думаем одинаково · вопрос ${f.qi + 1} из 3`, esc(q.q), `Нужно совпасть: ${need()} из ${players().length}`) +
+    `<div class="grid2" style="margin-top:20px">${q.o.map(o => `<div class="card c"><h3>${esc(o)}</h3></div>`).join('')}</div><div class="card c"><div id="dyn"></div></div>`, dyn: () => chipsHTML((R.q || {})[f.qi]) }; }
+  if (f.id === 'r3_a') { const a = alikeResult(f.qi), mx = Math.max(1, ...a.counts.map(c => c.length));
+    return { key: 'a' + G.step, html: H(`Вопрос ${f.qi + 1} из 3 · ${esc(a.q.q)}`, a.ok ? '🎄 Совпало! Игрушка на ёлке' : 'Не совпало… проделки Гринча?') + `
+      <div class="grid2"><div class="card">${a.q.o.map((o, j) => `<div class="opt"><b>${esc(o)}</b> · ${a.counts[j].length}<div class="bar"><i style="width:${a.counts[j].length / mx * 100}%"></i></div><div class="names">${a.counts[j].map(nameOf).map(esc).join(', ') || '—'}</div></div>`).join('')}</div>
+      <div class="card c"><h3>Ёлка команды</h3>${treeSVG(ornaments())}<p class="muted">Игрушек: ${ornaments()} из 5</p></div></div>` }; }
+
+  if (f.id === 'count') return { key: 'count', html: H(INTRO.count.k, 'Считаем до 10', 'Жмите на телефонах. Молча!') + `<div id="dyn"></div>`,
+    dyn: () => { const s = countState(), lf = s.fails[s.fails.length - 1];
+      const lastName = s.chain.length ? nameOf(s.chain[s.chain.length - 1]) : '';
+      return `<div class="c"><div class="bignum" style="animation:pop .4s cubic-bezier(.2,1.6,.4,1)">${s.n}</div>
+        <div class="presser">${s.n ? esc(lastName) : (s.fails.length ? 'Сначала!' : 'Кто начнёт?')}</div>
+        ${s.done ? '<div class="verdict" style="color:var(--gold)">🎄 Дошли до 10!</div>' : ''}
+        <div class="chainrow">${s.chain.map((id, i) => `<span class="chip"><b style="color:var(--gold)">${i + 1}</b> ${esc(nameOf(id))}</span>`).join('')}</div>
+        ${lf ? `<div class="boom" style="font-size:28px">💥 Последний сбой на ${lf.at + 1}: ${lf.pids.map(nameOf).map(esc).join(' и ')}</div>` : ''}</div>
+        <div class="card c"><h3 style="margin-bottom:10px">Кто попадал в сбои</h3>${countTallyHTML(s)}</div>`; } };
+  if (f.id === 'count_res') { const s = countState();
+    return { key: 'cr', html: H(INTRO.count.k, s.done ? '🎄 Досчитали до 10!' : `Не вышло: остановились на ${s.n}`, `Сбоев за раунд: ${s.fails.length}`) +
+      `<div class="grid2"><div class="card c"><h3 style="margin-bottom:10px">Кто попадал в сбои</h3>${countTallyHTML(s)}<p class="muted" style="margin-top:14px">Совпадение или Гринч?</p></div><div class="card c"><h3>Ёлка команды</h3>${treeSVG(ornaments())}<p class="muted">Игрушек: ${ornaments()} из 5</p></div></div>` }; }
+
+  if (f.id === 'gift_setup') return { key: 'gs', html: H(INTRO.gift.k, 'Гринч прячет уголь…', 'А эльфы загадывают коробки с лучшими подарками. На телефонах все выбирают по 3 коробки') + `<div class="card c"><div id="dyn"></div></div>`, dyn: () => chipsHTML(R.gset) };
+  if (f.id === 'gift_open') return { key: 'go', html: H(INTRO.gift.k, 'Подарки с углём') + `<div id="dyn"></div>`,
+    dyn: () => { const s = giftState(), left = Math.max(0, Math.ceil((TURN_MS - (Date.now() - turnSeen.at)) / 1000));
+      return `<div class="score"><span>🎁 ${s.gifts} из ${GIFT_NEED}</span><span>⚫ ${s.coals} из ${COAL_MAX}</span></div>
+      <div class="c" style="margin-bottom:14px;font-size:26px">${s.done ? (s.ok ? '🎄 Подарки собраны!' : '⚫ Три угля — раунд за Гринчем') : `Ходит: <b style="color:var(--gold)">${esc(nameOf(s.turn))}</b> <span class="muted">· ${left} сек</span>`}</div>
+      <div class="boxes" style="max-width:900px;margin:0 auto">${[...Array(BOXES).keys()].map(b => boxHTML(b, s, { can: false, showCoal: false })).join('')}</div>`; } };
+  if (f.id === 'gift_res') { const s = giftState();
+    return { key: 'gr', html: H(INTRO.gift.k, s.ok ? '🎄 Подарки собраны!' : '⚫ Уголь победил', 'Вспомните, кто какие коробки обходил') +
+      `<div class="grid2"><div class="card"><h3 style="margin-bottom:8px">Кто что открыл</h3><div class="rows">${s.opened.map((o, i) => `<div><span class="n">${i + 1}</span><span class="who">${esc(nameOf(o.pid))}</span><span class="what">${o.coal ? '⚫ уголь' : '🎁 ' + esc(s.giftName(o.b))}</span></div>`).join('')}</div></div>
+      <div class="card c"><h3>Ёлка команды</h3>${treeSVG(ornaments())}<p class="muted">Игрушек: ${ornaments()} из 5</p></div></div>` }; }
+
+  if (f.id === 'vote') return { key: 'vote', html: H('Финал', 'Кто Гринч?', 'Голосуйте на телефонах. Голос один') + `<div class="card c"><div id="dyn"></div></div>` + snowboardHTML(true), dyn: () => chipsHTML(R.vote) };
+  if (f.id === 'trick') return { key: 'trick', html: H('Финал', '🎭 Гринч колдует…', 'Если Гринч угадывал слова в облаках, сейчас он тайно перекидывает голоса с себя на других') + `<div class="c" style="font-size:120px;margin-top:30px">🎭</div>` };
+  if (f.id === 'vote_result') { const v = voteResult();
+    return { key: 'vr', html: H('Финал', v.top ? 'Команда указала на: <span style="color:var(--gold)">' + esc(nameOf(v.top)) + '</span>' : 'Голоса разделились…', v.top ? 'Сейчас узнаем, правы ли вы' : 'Единого подозреваемого нет — Гринчу это на руку') +
+      `<div class="card"><div class="rows">${v.arr.map(([id, n]) => `<div><span class="what">${esc(nameOf(id))}</span><span class="muted">${n} ${plural(n, 'голос', 'голоса', 'голосов')}</span></div>`).join('') || '<p class="muted">Голосов нет</p>'}</div></div>` }; }
+  if (f.id === 'reveal') { const g = grinch(), v = verdict(), a = guessOk(1), b = guessOk(4), cs = countState(), gs = giftState(), vr = voteResult();
+    const toast = (R.toast || {})[g] || '';
+    const tHL = esc(toast).replace(new RegExp('(' + tw().k.map(k => k === 'отчет' ? 'отч[её]т' : k).join('|') + ')[а-яёa-z]*', 'gi'), '<span class="hl">$&</span>');
+    const qa = [0, 1, 2].map(i => { const r = alikeResult(i), mine = ((R.q || {})[i] || {})[g]; return `<div><span class="n">${i + 1}</span><span class="who">${esc(r.q.q)}</span><span class="what">${mine != null ? esc(r.q.o[mine]) : '—'}</span>${mine != null && mine !== r.best ? '<span class="muted">· против большинства</span>' : ''}</div>`; }).join('');
+    return { key: 'rev', fxEnd: v.who, html: `<div class="drumwrap"><div class="kicker">Финал</div><h1>Гринчем был(а)…</h1><div class="drum">🥁</div><div class="cnt3"><span>3</span> <span>2</span> <span>1</span></div></div>
+      <div class="c d1"><div class="kicker">Гринчем был(а)</div><div class="big-reveal" style="font-size:96px">${esc(nameOf(g))}</div>
+        <div class="ending ${v.who}">${v.who === 'team' ? 'Новый год спасён! 🎄' : 'Гринч украл Новый год 😈'}</div>
+        <div class="stamp ${v.who === 'team' ? '' : 'green'}">${v.who === 'team' ? 'Пойман(а)' : 'Не пойман(а)'}</div></div>
+      <div class="grid2 d2" style="grid-template-columns:360px 1fr;align-items:start;margin-top:18px"><div>${bigTree({ lit: ORN.length, mode: v.who === 'team' ? 'win' : 'lose', w: 340 })}</div>
+      <div class="d3"><div class="card"><h3 style="margin-bottom:10px">Что Гринч делал тайно</h3><div class="rows">
+        <div><span class="n">1</span><span class="who">Угадал слово «${esc(w1().w)}»?</span><span class="what">${esc(a.g || '—')} ${a.ok ? '✅' : '❌'}</span></div>
+        <div><span class="n">2</span><span class="who">Сбивал счёт до 10</span><span class="what">${cs.coll[g] || 0} ${plural(cs.coll[g] || 0, 'сбой', 'сбоя', 'сбоев')} из ${cs.fails.length}</span></div>
+        <div><span class="n">3</span><span class="who">Спрятал в тосте «${esc(tw().w)}»</span><span class="what" style="font-weight:600">${tHL || '—'}</span></div>
+        ${qa.replace(/<span class="n">(\d)<\/span>/g, (m, d) => `<span class="n">4.${d}</span>`)}
+        <div><span class="n">5</span><span class="who">Уголь в коробках ${gs.coal.map(b => b + 1).join(', ')}</span><span class="what">сам открыл уголь ${gs.opened.filter(o => o.pid === g && o.coal).length} из ${gs.opened.filter(o => o.pid === g).length} ходов</span></div>
+        <div><span class="n">6</span><span class="who">Угадал слово «${esc(w4().w)}»?</span><span class="what">${esc(b.g || '—')} ${b.ok ? '✅' : '❌'}</span></div>
+        <div><span class="n">🎭</span><span class="who">Обманка в финале</span><span class="what">${vr.moved.length ? 'перекинул(а) голос на ' + vr.moved.map(nameOf).map(esc).join(', ') : 'не пригодилась'}</span></div>
+      </div></div></div></div>` }; }
+  if (f.id === 'awards') {
+    return { key: 'aw', fxEnd: 'aw', html: H('Финал', '🏆 Награды вечера', 'Каждый что-то заслужил') + `<div class="awards" style="margin-top:20px">${awardCards().map((a, i) => `<div class="award ${a.gr ? 'gr' : ''}" style="animation-delay:${i * .25}s"><div class="e">${a.e}</div><div class="t">${esc(a.t)}</div><div class="n">${esc(a.name)}</div><div class="d">${esc(a.d)}</div></div>`).join('')}</div>` }; }
+  if (f.id === 'postcard') { const tp = players().filter(p => (R.toast || {})[p.id]);
+    return { key: 'pc', fxEnd: 'pc', html: H('С Новым 2027 годом! 🎄', 'Ёлка нашей команды', 'Каждая игрушка — тост. Даже гринчевый') +
+    `<div class="pcgrid" style="margin-top:20px"><div>${bigTree({ labels: tp, w: 420 })}</div><div class="stack">${tp.map((p, i) => `<div class="toast fadein" style="animation-delay:${.4 + i * .25}s"><div class="who"><span class="dot" style="background:${OCOL[i % OCOL.length]}"></span>${i + 1}. ${esc(p.name)}</div>${esc(R.toast[p.id])}</div>`).join('')}</div></div>` }; }
+  return { key: 'x', html: '' };
+}
+
+/* ---------------- эффекты событий ---------------- */
+let PREV = null;
+function fxEvents() {
+  const f = step(), cs = countState(), gs = giftState();
+  const snowN = f.snow ? Object.keys(((R.snow || {})[f.snow]) || {}).length : 0;
+  const cur = { step: G.step, fails: cs.fails.length, n: cs.n, opened: gs.opened.length, snowN, done: cs.done };
+  const P0 = PREV; PREV = cur; if (!P0 || P0.step !== cur.step) return;
+  if (f.id === 'count') {
+    if (cur.fails > P0.fails) { const lf = cs.fails[cs.fails.length - 1]; FX.flash('БУМ!'); FX.shake(); FX.burst(['💥', '❄️'], 14); SND.boom(); FX.buzz([80, 40, 120]); }
+    else if (cur.n > P0.n) { SND.tick(); if (cur.done) { FX.burst(['🎉', '✨', '🎄', '⭐'], 30); SND.fanfare(); FX.buzz(60); } }
+  }
+  if (f.id === 'gift_open' && cur.opened > P0.opened) {
+    const last = gs.opened[gs.opened.length - 1];
+    if (last && last.coal) { FX.shake(); FX.flash('УГОЛЬ', 'var(--green)'); FX.burst(['⚫', '😈'], 14); SND.coal(); FX.buzz([150, 60, 150]); }
+    else { FX.burst(['🎁', '✨', '⭐', '🍊'], 18, .8); SND.chime(); FX.buzz(30); }
+    if (gs.done) setTimeout(() => { if (gs.ok) { FX.burst(['🎉', '🎄', '✨'], 30); SND.fanfare(); } else { SND.grinch(); FX.burst(['⚫', '😈', '💚'], 24); } }, 700);
+  }
+  if (f.snow && cur.snowN > P0.snowN && IS_HOST) { FX.burst(['❄️'], 8, .7); SND.whoosh(); }
+}
+let SNOWMODE = 'snow';
+function sceneFor(v) {
+  const id = step().id;
+  if (v.fxEnd === undefined) { SNOWMODE = 'snow'; document.body.classList.remove('g-green'); }
+  if (v.fxEnd === 'team' || v.fxEnd === 'grinch') {
+    if (v.fxEnd === 'team') SND.drum(); else SND.drum();
+    setTimeout(() => {
+      if (v.fxEnd === 'team') { SNOWMODE = 'gold'; FX.burst(['🎉', '✨', '🎄', '⭐', '🎁'], 40, 1.3); SND.fanfare(); setTimeout(() => FX.burst(['🎉', '✨', '⭐'], 30, 1.2), 1200); FX.buzz([60, 40, 60]); }
+      else { SNOWMODE = 'coal'; document.body.classList.add('g-green'); FX.burst(['😈', '💚', '⚫'], 34, 1.2); SND.grinch(); FX.buzz([200, 80, 200]); }
+    }, 3200);
+  }
+  if (v.fxEnd === 'aw') { SNOWMODE = 'gold'; setTimeout(() => SND.chime(), 300); }
+  if (v.fxEnd === 'pc') { SNOWMODE = 'snow'; document.body.classList.remove('g-green'); setTimeout(() => { FX.burst(['🎄', '✨', '⭐', '❄️'], 30, 1.2); SND.fanfare(); }, 600); }
+}
+
+/* ---------------- отрисовка ---------------- */
+function hostGate() {
+  if (!IS_HOST) return true;
+  if (sessionStorage.getItem('grinch_host') === CFG.HOST_CODE) return true;
+  if ($('#hc')) return false;
+  $('#app').innerHTML = `<div class="card stack" style="max-width:420px;margin:20vh auto"><h3>Код ведущего</h3><input class="f" id="hc" type="password" autocomplete="off"><div class="err" id="er"></div><button class="btn" id="go">Войти</button></div>`;
+  const go = () => { if ($('#hc').value.trim() === CFG.HOST_CODE) { sessionStorage.setItem('grinch_host', CFG.HOST_CODE); document.body.classList.add('host'); lastKey = ''; render(); } else $('#er').textContent = 'Неверный код'; };
+  $('#go').onclick = go; $('#hc').onkeydown = e => { if (e.key === 'Enter') go(); };
+  return false;
+}
+let gated = false;
+function render() {
+  if (IS_HOST) { if (!hostGate()) { gated = true; return; } document.body.classList.add('host'); hostBar(); }
+  const v = IS_HOST ? viewHost() : viewPlayer();
+  const key = G.step + ':' + v.key;
+  if (key !== lastKey) {
+    $('#app').innerHTML = v.html + (store.mode === 'local' && !IS_HOST ? '<p class="foot">Локальный режим: игра видна только во вкладках этого браузера</p>' : '') + (!dbOk ? '<p class="foot" style="color:var(--red)">Нет связи с базой…</p>' : '');
+    const stepChanged = lastKey.split(':')[0] !== String(G.step); lastKey = key; if (v.bind) v.bind(); if (stepChanged) sceneFor(v);
+  }
+  fxEvents();
+  if (v.dyn && $('#dyn')) { const html = v.dyn(); if ($('#dyn').dataset.h !== html) { $('#dyn').innerHTML = html; $('#dyn').dataset.h = html; } }
+}
+setInterval(() => {
+  const t = $('#timer'); const f = step();
+  if (G.paused) { t.style.display = 'block'; t.textContent = IS_HOST ? '⏸ Пауза — обсуждаем' : '⏸ Пауза'; t.classList.remove('low'); }
+  else if (G.timerEnd) { const s = Math.max(0, Math.ceil((G.timerEnd - Date.now()) / 1000)); t.style.display = 'block'; t.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); t.classList.toggle('low', s <= 10); }
+  else t.style.display = 'none';
+}, 250);
+
+/* ---------------- снег и гирлянда ---------------- */
+(function () {
+  const gl = $('#garland'); gl.innerHTML = '<i></i>'.repeat(Math.max(10, Math.floor(innerWidth / 46)));
+  const c = $('#snow'), x = c.getContext('2d'); let fl = [];
+  const size = () => { c.width = innerWidth; c.height = innerHeight; fl = Array.from({ length: Math.floor(innerWidth / 9) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .25, d: Math.random() * 6.28 })); };
+  size(); addEventListener('resize', size);
+  (function tick() { x.clearRect(0, 0, c.width, c.height);
+    const m = SNOWMODE, col = m === 'coal' ? 'rgba(20,20,26,.9)' : m === 'gold' ? 'rgba(255,214,107,.85)' : 'rgba(255,255,255,.75)', k = m === 'coal' ? 2.2 : m === 'gold' ? 1.3 : 1, sp = m === 'coal' ? 2.2 : 1;
+    x.fillStyle = col; if (m === 'coal') { x.strokeStyle = 'rgba(123,209,90,.35)'; x.lineWidth = 1; }
+    fl.forEach(p => { p.y += p.s * sp; p.d += .01; p.x += Math.sin(p.d) * .3; if (p.y > c.height) { p.y = -4; p.x = Math.random() * c.width; } x.beginPath(); x.arc(p.x, p.y, p.r * k, 0, 6.28); x.fill(); if (m === 'coal') x.stroke(); });
+    requestAnimationFrame(tick); })();
+})();
+
+</script>
+</body>
+</html>
